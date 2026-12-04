@@ -64,3 +64,4 @@ docker-compose.test.yml
 Dockerfile_local
 # Claude Code personal settings (not shared)
 .claude/settings.local.json
+deploy_gg_gcp
