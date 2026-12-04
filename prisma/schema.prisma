@@ -17,6 +17,7 @@ model User {
   updatedAt DateTime @updatedAt
   deletedAt DateTime?
   habitats  Habitat[]
+  environmentProfiles EnvironmentProfile[]
   @@map("users")
 }
 
@@ -30,9 +31,14 @@ model Habitat {
   apiKeys     ApiKey[]
   plants      Plant[]
   events      Event[]
+
+  activeProfileId Int?
+  activeProfile   EnvironmentProfile? @relation(fields: [activeProfileId], references: [id], onDelete: SetNull)
+
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
+  @@index([activeProfileId])
   @@map("habitats")
 }
 
@@ -136,4 +142,51 @@ model ApiKey {
   habitat     Habitat  @relation(fields: [habitatId], references: [id])
 
   @@map("api_keys")
+}
+
+/// Metrics that environment profiles can define target ranges for.
+/// Units match telemetry: VPD in kPa, TEMPERATURE in °C, HUMIDITY in % RH.
+enum Metric {
+  VPD
+  TEMPERATURE
+  HUMIDITY
+}
+
+model EnvironmentProfile {
+  id          Int     @id @default(autoincrement())
+  name        String
+  description String?
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+
+  ranges   MetricRange[]
+  habitats Habitat[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([userId])
+  @@map("environment_profiles")
+}
+
+/// Band thresholds, strictly ascending (enforced by the
+/// metric_ranges_ascending_check CHECK constraint):
+/// < lowMin TOO_LOW, lowMin..idealMin LOW, idealMin..idealMax IDEAL,
+/// idealMax..highMax HIGH, > highMax CRITICAL.
+model MetricRange {
+  id Int @id @default(autoincrement())
+
+  profileId Int
+  profile   EnvironmentProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  metric   Metric
+  lowMin   Float
+  idealMin Float
+  idealMax Float
+  highMax  Float
+
+  @@unique([profileId, metric])
+  @@map("metric_ranges")
 }
