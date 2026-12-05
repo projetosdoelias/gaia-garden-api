@@ -67,14 +67,23 @@ describe('TelemetrySeriesQueryDto', () => {
     ).toEqual(['bucket']);
   });
 
-  it('rejects unknown metric', async () => {
-    expect(
-      await errorsFor(TelemetrySeriesQueryDto, {
-        ...valid,
-        metric: 'temperature',
-      }),
-    ).toEqual(['metric']);
-  });
+  it.each(['vpd', 'temperature', 'humidity'])(
+    'accepts metric %p',
+    async (metric) => {
+      expect(
+        await errorsFor(TelemetrySeriesQueryDto, { ...valid, metric }),
+      ).toEqual([]);
+    },
+  );
+
+  it.each(['pressure', 'VPD', 'Temperature', '"vpd"', ''])(
+    'rejects unknown metric %p',
+    async (metric) => {
+      expect(
+        await errorsFor(TelemetrySeriesQueryDto, { ...valid, metric }),
+      ).toEqual(['metric']);
+    },
+  );
 
   it.each(['UTC', 'Etc/UTC', 'Asia/Kolkata', 'Asia/Calcutta', 'Europe/Kyiv'])(
     'accepts tz %p',
