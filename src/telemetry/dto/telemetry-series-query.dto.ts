@@ -14,9 +14,15 @@ export enum TelemetryBucket {
   DAY = 'day',
 }
 
-/** Metrics that can be aggregated. Add temperature/humidity here later. */
+/**
+ * Metrics that can be aggregated. Each value must have a matching column in
+ * `METRIC_COLUMN` (habitat-telemetry.service.ts).
+ * Units: vpd = kPa, temperature = °C, humidity = % RH.
+ */
 export enum TelemetryMetric {
   VPD = 'vpd',
+  TEMPERATURE = 'temperature',
+  HUMIDITY = 'humidity',
 }
 
 /** Named zones only ("UTC", "America/Sao_Paulo"); no "+01:00" / "UTC+3". */
@@ -94,7 +100,8 @@ export class TelemetrySeriesQueryDto {
   bucket?: TelemetryBucket;
 
   @ApiProperty({
-    description: 'Metric to aggregate',
+    description:
+      'Metric to aggregate: `vpd` (kPa), `temperature` (°C) or `humidity` (% RH). Values are rounded to 2 decimals.',
     enum: TelemetryMetric,
     required: false,
     default: TelemetryMetric.VPD,

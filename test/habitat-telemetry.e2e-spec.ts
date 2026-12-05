@@ -138,7 +138,8 @@ describe('Habitat telemetry (e2e)', () => {
       ['from >= to', 'from=2026-11-02T00:00:00Z&to=2026-11-01T00:00:00Z'],
       ['range > 90 days', 'from=2026-01-01T00:00:00Z&to=2026-06-01T00:00:00Z'],
       ['bad bucket', `${RANGE}&bucket=week`],
-      ['bad metric', `${RANGE}&metric=temperature`],
+      ['unknown metric', `${RANGE}&metric=pressure`],
+      ['metric with wrong case', `${RANGE}&metric=Temperature`],
       ['bad tz', `${RANGE}&tz=Mars%2FBase`],
       ['offset tz', `${RANGE}&tz=%2B01%3A00`],
     ])('400 for %s', (_label, qs) =>
@@ -186,6 +187,17 @@ describe('Habitat telemetry (e2e)', () => {
         ],
       });
     });
+
+    it.each(['temperature', 'humidity'])(
+      '200 series with metric=%s echoes the metric',
+      async (metric) => {
+        const res = await series(OWN_HABITAT, `${RANGE}&metric=${metric}`)
+          .set('Authorization', `Bearer ${token}`)
+          .expect(200);
+
+        expect(res.body).toMatchObject({ habitatId: OWN_HABITAT, metric });
+      },
+    );
 
     it('200 list with { data, nextCursor }', async () => {
       const res = await request(app.getHttpServer())

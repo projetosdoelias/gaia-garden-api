@@ -62,7 +62,7 @@ export class HabitatTelemetryController {
   @ApiOperation({
     summary: 'Aggregated telemetry time series of a habitat',
     description:
-      'Returns avg/min/max/count per hour or day bucket, computed in the given time zone. Empty buckets are omitted.',
+      'Returns avg/min/max/count of the chosen metric (vpd in kPa, temperature in °C, humidity in % RH; default vpd) per hour or day bucket, computed in the given time zone. Values are rounded to 2 decimals. Empty buckets are omitted.',
   })
   @ApiOkResponse({ type: TelemetrySeriesResponseDto })
   @ApiBadRequestResponse({

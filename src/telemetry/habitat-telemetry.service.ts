@@ -24,6 +24,8 @@ export const SERIES_MAX_RANGE_MS = 90 * 24 * HOUR_MS;
 /** Whitelists: user input is mapped to these constants, never interpolated. */
 const METRIC_COLUMN: Record<TelemetryMetric, Prisma.Sql> = {
   [TelemetryMetric.VPD]: Prisma.sql`"vpd"`,
+  [TelemetryMetric.TEMPERATURE]: Prisma.sql`"temperature"`,
+  [TelemetryMetric.HUMIDITY]: Prisma.sql`"humidity"`,
 };
 const BUCKET_UNIT: Record<TelemetryBucket, string> = {
   [TelemetryBucket.HOUR]: 'hour',

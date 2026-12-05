@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   decodeCursor,
@@ -165,6 +166,30 @@ describe('HabitatTelemetryService', () => {
         ]),
       );
     });
+
+    it.each([
+      [TelemetryMetric.VPD, '"vpd"'],
+      [TelemetryMetric.TEMPERATURE, '"temperature"'],
+      [TelemetryMetric.HUMIDITY, '"humidity"'],
+    ])(
+      'aggregates metric=%s over column %s and echoes the metric',
+      async (metric, column) => {
+        const result = await service.series(1, 7, { ...query, metric });
+
+        const [strings, ...values] = prisma.$queryRaw.mock.calls[0] as [
+          TemplateStringsArray,
+          ...unknown[],
+        ];
+        // The column is a whitelisted Prisma.Sql fragment, not a bound string.
+        const columnFragments = values
+          .filter((v): v is Prisma.Sql => v instanceof Prisma.Sql)
+          .map((v) => v.sql);
+        expect(columnFragments).toEqual([column, column, column]);
+        expect(values).not.toContain(metric);
+        expect(strings.join('?')).not.toContain(metric);
+        expect(result.metric).toBe(metric);
+      },
+    );
 
     it('returns 404 and does not query when habitat is not owned', async () => {
       prisma.habitat.findFirst.mockResolvedValue(null);

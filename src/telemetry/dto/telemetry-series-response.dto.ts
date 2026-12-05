@@ -8,13 +8,25 @@ export class TelemetrySeriesPointDto {
   })
   bucketStart!: string;
 
-  @ApiProperty({ description: 'Average value in the bucket', example: 1.18 })
+  @ApiProperty({
+    description:
+      'Average value in the bucket, in the unit of `metric` (vpd: kPa, temperature: °C, humidity: % RH), rounded to 2 decimals',
+    example: 1.18,
+  })
   avg!: number;
 
-  @ApiProperty({ description: 'Minimum value in the bucket', example: 0.95 })
+  @ApiProperty({
+    description:
+      'Minimum value in the bucket, in the unit of `metric`, rounded to 2 decimals',
+    example: 0.95,
+  })
   min!: number;
 
-  @ApiProperty({ description: 'Maximum value in the bucket', example: 1.42 })
+  @ApiProperty({
+    description:
+      'Maximum value in the bucket, in the unit of `metric`, rounded to 2 decimals',
+    example: 1.42,
+  })
   max!: number;
 
   @ApiProperty({ description: 'Number of readings in the bucket', example: 12 })
@@ -25,7 +37,12 @@ export class TelemetrySeriesResponseDto {
   @ApiProperty({ example: 1 })
   habitatId!: number;
 
-  @ApiProperty({ enum: TelemetryMetric, example: TelemetryMetric.VPD })
+  @ApiProperty({
+    description:
+      'Aggregated metric (echoed from the query). Units: vpd = kPa, temperature = °C, humidity = % RH.',
+    enum: TelemetryMetric,
+    example: TelemetryMetric.VPD,
+  })
   metric!: TelemetryMetric;
 
   @ApiProperty({ enum: TelemetryBucket, example: TelemetryBucket.HOUR })
